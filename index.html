@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simulación de Presión Hidrostática</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      background: #f9f9f9;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 2rem;
+    }
+
+    h1 {
+      margin-bottom: 1rem;
+    }
+
+    #simulador {
+      display: flex;
+      gap: 2rem;
+      align-items: flex-start;
+    }
+
+    #tanque {
+      position: relative;
+      width: 150px;
+      height: 400px;
+      background: #b3e5fc;
+      border: 4px solid #0288d1;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    #sensor {
+      position: absolute;
+      left: 10px;
+      width: 130px;
+      height: 30px;
+      background: #ff5722;
+      color: #fff;
+      font-size: 0.9rem;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 5px;
+      transition: top 0.3s;
+    }
+
+    #controles {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+
+    label {
+      font-weight: bold;
+    }
+
+    #datos {
+      margin-top: 1rem;
+      background: #fff;
+      padding: 1rem;
+      border: 1px solid #ccc;
+      border-radius: 10px;
+      width: 300px;
+      display: none;
+    }
+
+    #desafio, #preguntas {
+      margin-top: 1rem;
+      background: #ffe082;
+      padding: 1rem;
+      border-radius: 10px;
+      max-width: 600px;
+    }
+
+    #mostrarResultados {
+      margin-top: 1rem;
+      padding: 0.5rem 1rem;
+      font-size: 1rem;
+      background: #4caf50;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <h1>🧪 Simulación de Presión Hidrostática</h1>
+
+  <div id="simulador">
+    <div id="tanque">
+      <div id="sensor" style="top: 100px">Sensor</div>
+    </div>
+
+    <div id="controles">
+      <label for="profundidad">Profundidad (m): <span id="valorProfundidad">1.0</span></label>
+      <input type="range" id="profundidad" min="0" max="4" step="0.1" value="1">
+
+      <label for="liquido">Líquido:</label>
+      <select id="liquido">
+        <option value="1000" data-color="#b3e5fc">Agua (1000 kg/m³)</option>
+        <option value="800" data-color="#fff59d">Aceite (800 kg/m³)</option>
+        <option value="13600" data-color="#cfd8dc">Mercurio (13600 kg/m³)</option>
+      </select>
+
+      <button onclick="nuevoDesafio()">🎯 Nuevo desafío</button>
+      <button id="mostrarResultados" onclick="mostrarDatos()">Mostrar resultados</button>
+    </div>
+  </div>
+
+  <div id="datos">
+    <p><strong>Fórmula:</strong> P = ρ · g · h</p>
+    <p><strong>Densidad (ρ):</strong> <span id="densidad">1000</span> kg/m³</p>
+    <p><strong>Altura (h):</strong> <span id="altura">1.0</span> m</p>
+    <p><strong>Gravedad (g):</strong> 9.8 m/s²</p>
+    <p><strong>Presión:</strong> <span id="presion">9800</span> Pa</p>
+  </div>
+
+  <div id="desafio">
+    <strong>Desafío:</strong> <span id="textoDesafio">Ajusta para obtener una presión de 4900 Pa</span>
+  </div>
+
+  <div id="preguntas">
+    <p><strong>Preguntas para resolver:</strong></p>
+    <ol>
+      <li>¿Qué sucede con la presión si duplicas la profundidad?</li>
+      <li>¿Cuál líquido genera mayor presión a la misma profundidad: aceite, agua o mercurio? ¿Por qué?</li>
+      <li>¿Qué combinación de líquido y profundidad necesitas para obtener 9800 Pa?</li>
+    </ol>
+  </div>
+
+  <script>
+    const profundidadInput = document.getElementById('profundidad');
+    const valorProfundidad = document.getElementById('valorProfundidad');
+    const alturaSpan = document.getElementById('altura');
+    const presionSpan = document.getElementById('presion');
+    const densidadSpan = document.getElementById('densidad');
+    const sensor = document.getElementById('sensor');
+    const tanque = document.getElementById('tanque');
+    const liquidoSelect = document.getElementById('liquido');
+    const desafioTexto = document.getElementById('textoDesafio');
+    const datosDiv = document.getElementById('datos');
+
+    let g = 9.8;
+
+    function actualizar() {
+      const h = parseFloat(profundidadInput.value);
+      const rho = parseFloat(liquidoSelect.value);
+      const presion = Math.round(rho * g * h);
+      const color = liquidoSelect.options[liquidoSelect.selectedIndex].dataset.color;
+
+      valorProfundidad.textContent = h.toFixed(1);
+      alturaSpan.textContent = h.toFixed(1);
+      presionSpan.textContent = presion;
+      densidadSpan.textContent = rho;
+
+      sensor.style.top = `${(h / 4) * 370}px`;
+      tanque.style.background = color;
+    }
+
+    function mostrarDatos() {
+      datosDiv.style.display = 'block';
+      actualizar();
+    }
+
+    profundidadInput.addEventListener('input', actualizar);
+    liquidoSelect.addEventListener('change', actualizar);
+
+    function nuevoDesafio() {
+      const metas = [4900, 9800, 3920, 6664, 13328];
+      const elegida = metas[Math.floor(Math.random() * metas.length)];
+      desafioTexto.textContent = `Ajusta para obtener una presión de ${elegida} Pa`;
+    }
+
+    actualizar();
+  </script>
+</body>
+</html>
